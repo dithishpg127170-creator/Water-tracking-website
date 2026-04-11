@@ -1,0 +1,43 @@
+﻿import { useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import Client from "./pages/Client";
+import Admin from "./pages/Admin";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Home from "./pages/Home";
+import Usage from "./pages/Usage";
+import Analytics from "./pages/Analytics";
+
+function App() {
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem("authToken"));
+  const [role, setRole] = useState<string>(() => localStorage.getItem("role") || "user");
+  const location = useLocation();
+
+  useEffect(() => {
+    setToken(localStorage.getItem("authToken"));
+    setRole(localStorage.getItem("role") || "user");
+  }, [location.pathname]);
+
+  // Helper: decide default page after login/register
+  const getDefaultRoute = () => {
+    if (!token) return "/login";
+    if (role === "admin") return "/dashboard";
+    return "/client";
+  };
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/client" element={<Client />} />
+      <Route path="/admin" element={token && role === "admin" ? <Admin /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/login" element={!token ? <Login /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/register" element={!token ? <Register /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/dashboard" element={token && role === "admin" ? <Home /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/usage" element={token ? <Usage /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="/analytics" element={token ? <Analytics /> : <Navigate to={getDefaultRoute()} replace />} />
+      <Route path="*" element={<Navigate to={getDefaultRoute()} replace />} />
+    </Routes>
+  );
+}
+
+export default App;

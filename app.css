@@ -1,0 +1,127 @@
+﻿import { useNavigate } from "react-router-dom";
+import { Bell, Droplet, Flame, Search, Users } from "lucide-react";
+
+export default function Home() {
+  const navigate = useNavigate();
+  const username = localStorage.getItem("username") || "dithis pg";
+  const role = localStorage.getItem("role") || "user";
+  const apartment = "Lakeview Tower 501";
+  const residents = 4;
+
+  const logout = () => {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("username");
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="sidebar-heading">
+          <div className="brand-pill">A</div>
+          <div>
+            <p>Water Tracker</p>
+            <strong>AquaTrack</strong>
+          </div>
+        </div>
+
+        <nav className="sidebar-menu">
+          <button className="sidebar-item active" onClick={() => navigate("/dashboard")}>Overview</button>
+          <button className="sidebar-item" onClick={() => navigate("/usage")}>Usage</button>
+          <button className="sidebar-item" onClick={() => navigate("/analytics")}>Analytics</button>
+          {role === "admin" && <button className="sidebar-item" onClick={() => navigate("/admin")}>Admin</button>}
+          <button className="sidebar-item" onClick={logout}>Logout</button>
+        </nav>
+
+        <div className="sidebar-footer">
+          <p>Logged in as</p>
+          <strong>{username}</strong>
+        </div>
+      </aside>
+
+      <div className="main-panel">
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">Dashboard</p>
+            <h1>{apartment} overview</h1>
+            <p className="subtext">Hello {username}, here's your apartment water usage summary.</p>
+          </div>
+
+          <div className="topbar-actions">
+            <button className="icon-button">
+              <Search size={18} />
+            </button>
+            <button className="icon-button">
+              <Bell size={18} />
+              <span className="badge">3</span>
+            </button>
+            <div className="profile-card">
+              <div className="profile-avatar">{username.charAt(0).toUpperCase()}</div>
+              <div>
+                <p>Profile</p>
+                <strong>{username}</strong>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section className="overview-grid">
+          <article className="metric-card gradient-card">
+            <div className="metric-graphic">
+              <Droplet size={20} />
+            </div>
+            <p className="metric-label">Today</p>
+            <strong>1200 ml</strong>
+            <p className="metric-note">Water consumed today</p>
+          </article>
+          <article className="metric-card">
+            <div className="metric-graphic metric-graphic-secondary">
+              <Flame size={20} />
+            </div>
+            <p className="metric-label">Weekly Usage</p>
+            <strong>1700 ml</strong>
+            <p className="metric-note">Total for this week</p>
+          </article>
+          <article className="metric-card">
+            <div className="metric-graphic metric-graphic-accent">
+              <Users size={20} />
+            </div>
+            <p className="metric-label">Residents</p>
+            <strong>{residents}</strong>
+            <p className="metric-note">Active apartment users</p>
+          </article>
+          <article className="metric-card">
+            <div className="metric-graphic metric-graphic-soft">
+              <Search size={20} />
+            </div>
+            <p className="metric-label">Quick summary</p>
+            <strong>2 logs</strong>
+            <p className="metric-note">Recent entries</p>
+          </article>
+        </section>
+
+        <section className="analytics-grid">
+          <article className="feature-card">
+            <h2>Overview</h2>
+            <p>
+              Welcome to your water usage dashboard. Here you can efficiently monitor daily and weekly consumption, manage user access, and analyze trends to optimize water usage in your apartment.
+            </p>
+            <ul className="summary-list">
+              <li>Log and review water usage entries</li>
+              <li>Visualize consumption patterns with interactive analytics</li>
+              <li>Access administrative controls and user management (admin only)</li>
+              <li>Secure login for data privacy and protection</li>
+            </ul>
+          </article>
+          <article className="feature-card">
+            <h2>Quick actions</h2>
+            <div className="action-list">
+              <button className="secondary-button" onClick={() => navigate("/usage")}>Log Usage</button>
+              <button className="secondary-button" onClick={() => navigate("/analytics")}>View Analytics</button>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  );
+}

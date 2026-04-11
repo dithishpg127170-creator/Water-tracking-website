@@ -1,0 +1,91 @@
+﻿import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const navigate = useNavigate();
+  const [username, setUsername] = useState("dithish pg");
+  const [password, setPassword] = useState("12345");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      localStorage.setItem("authToken", data.token);
+      localStorage.setItem("username", data.user.username);
+      localStorage.setItem("role", data.user.role || "user");
+      navigate("/dashboard");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to login");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-grid">
+        <div className="auth-banner">
+          <h1>AquaTrack</h1>
+          <p>Login to your personalized water usage dashboard and stay hydrated every day.</p>
+          <div className="auth-banner-stat">
+            <span>Daily goal</span>
+            <strong>2000 ml</strong>
+          </div>
+        </div>
+
+        <div className="auth-card">
+          <div className="auth-label">Welcome back</div>
+          <h2>Log in to your account</h2>
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            <label>
+              Username
+              <input
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="dithis pg"
+                autoComplete="username"
+              />
+            </label>
+
+            <label>
+              Password
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+              />
+            </label>
+
+            {error && <div className="error-text">{error}</div>}
+
+            <button type="submit" disabled={loading}>
+              {loading ? "Signing in..." : "Login"}
+            </button>
+          </form>
+
+          <p className="auth-footer">
+            New here? <Link className="auth-link" to="/register">Create an account</Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
